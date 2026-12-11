@@ -2,10 +2,9 @@ name: Watcher
 
 # Two jobs per trading day (a single Actions job is capped at 6h).
 # Cron is in UTC: IST = UTC + 5:30. GitHub may start scheduled runs late (or skip them under load).
+# Scheduled runs are disabled: GitHub started them 5-14 hours late, after market close.
+# The watcher now runs locally via cron (see run_watcher.sh). This stays as a manual fallback.
 on:
-  schedule:
-    - cron: "28 3 * * 1-5"   # 08:58 IST — morning session (waits for 09:15 open), runs until 12:00 IST
-    - cron: "50 7 * * 1-5"   # 13:20 IST — afternoon session, runs until close
   workflow_dispatch:
     inputs:
       stop_at:
