@@ -245,7 +245,6 @@ def dispatch(confirmed: list[dict], state: dict, nifty_chg: float, nifty_warning
 
     if to_alert:
         from alerts import send_photo
-        from chart import draw_chart
         send(format_header(len(to_alert), nifty_chg, nifty_warning))
         for c, reason in to_alert:
             msg = f"{reason}\n" + format_alert(
@@ -260,13 +259,19 @@ def dispatch(confirmed: list[dict], state: dict, nifty_chg: float, nifty_warning
             lvl = c.get("levels")
             if lvl and lvl.get("ACTION", "").strip().upper() in ("BUY", "STRONG BUY"):
                 conf = c.get("conf") or {}
-                path = draw_chart(
-                    symbol    = c["symbol"],
-                    entry     = conf.get("price") or c["price"],
-                    sl        = conf.get("sl", 0),
-                    sl_source = conf.get("sl_source", ""),
-                    targets   = lvl,
-                )
+                # A chart failure must never block the text alert below.
+                try:
+                    from chart import draw_chart
+                    path = draw_chart(
+                        symbol    = c["symbol"],
+                        entry     = conf.get("price") or c["price"],
+                        sl        = conf.get("sl", 0),
+                        sl_source = conf.get("sl_source", ""),
+                        targets   = lvl,
+                    )
+                except Exception as e:
+                    print(f"  ⚠️  chart failed for {c['symbol']}: {e}")
+                    path = None
                 if path:
                     send_photo(path)
                     try:
