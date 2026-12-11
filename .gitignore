@@ -5,3 +5,5 @@ __pycache__/
 charts/
 pred_charts/
 watcher.log
+.venv/
+logs/
